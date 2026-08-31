@@ -20,7 +20,6 @@ services:
       interval: 10s
       timeout: 10s
       retries: 5
-
   producer:
     build: .
     container_name: producer
@@ -43,9 +42,8 @@ services:
       ALERT_RECIPIENT: ${ALERT_RECIPIENT:-}
     volumes:
       - ./ml/models:/app/ml/models
-      - ./data:/app/data
+      - sqlite_data:/app/data
     command: python consumer/log_consumer.py
-  
   api:
     build: .
     container_name: api
@@ -61,9 +59,8 @@ services:
       ALERT_RECIPIENT: ${ALERT_RECIPIENT:-}
     volumes:
       - ./ml/models:/app/ml/models
-      - ./data:/app/data
+      - sqlite_data:/app/data
     command: uvicorn api.main:app --host 0.0.0.0 --port 8000
-  
   dashboard:
     build: .
     container_name: dashboard
@@ -72,7 +69,13 @@ services:
         condition: service_healthy
     ports:
       - "8501:8501"
+    environment:
+      API_BASE_URL: http://api:8000
+      PYTHONFAULTHANDLER: "1"
     volumes:
       - ./ml/models:/app/ml/models
-      - ./data:/app/data
-    command: streamlit run dashboard/app.py --server.address=0.0.0.0 --server.port=8501
+      - sqlite_data:/app/data
+    command: streamlit run dashboard/app.py --server.address=0.0.0.0 --server.port=8501 --server.fileWatcherType none
+
+volumes:
+  sqlite_data:

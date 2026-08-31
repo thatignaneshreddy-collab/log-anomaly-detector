@@ -19,6 +19,7 @@ env/
 ml/models/*.pkl
 data/
 sample_logs.csv
+datasets/
 
 # IDE
 .vscode/
