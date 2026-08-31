@@ -8,6 +8,7 @@ registering it here -- nothing else in the system changes.
 
 from format_adapters.hdfs_adapter import HDFSAdapter
 from format_adapters.generic_adapter import GenericAdapter
+from format_adapters.base import LogFormatAdapter
 
 _ADAPTERS = {
     "hdfs": HDFSAdapter(),
